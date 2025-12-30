@@ -29,7 +29,11 @@ fi
 
 continut=$(cat "$filename")
 
-continut=$(echo "$continut" | sed 's/>\(.\)/>\n\1/g' | sed 's/\(.\)<\//\1\n<\//g' | sed 's/^ *//')
+continut=$(echo "$continut" | sed 's/>\(.\)/>\n\1/g' | sed 's/\(.\)<\//\1\n<\//g' | sed 's/^ *//' | awk '
+/^<\// { indent--; if (indent < 0) indent = 0 }
+{ for (i = 0; i < indent; i++) printf "   "; print }
+/^<[^\/!?]/ && !/^<!/ { indent++ }
+')
 
 if [ -n "$1" ]; then
     echo "$continut" > "$1"
