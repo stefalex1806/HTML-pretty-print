@@ -7,9 +7,9 @@ if [[ "$1" == "--help" || "$1" == "-h" ]]; then
     echo "  ./script.sh [output_file]"
     echo ""
     echo "Optiuni:"
-    echo "  --help, -h     Afiseaza acest mesaj de ajutor"
-    echo "  output_file    (optional) Salveaza HTML-ul formatat in acest fisier"
-    echo "                 Daca nu este specificat, modifica fisierul original"
+    echo "  --help, -h                     # Afiseaza acest mesaj de ajutor"
+    echo "  output_file                    # (optional) Salveaza HTML-ul formatat in acest fisier"
+    echo "                                 # Daca nu este specificat, modifica fisierul original"
     echo ""
     echo "EXEMPLE:"
     echo "  ./script.sh --help             # Afiseaza acest mesaj"
@@ -30,9 +30,9 @@ fi
 continut=$(cat "$filename")
 
 continut=$(echo "$continut" | sed 's/>\(.\)/>\n\1/g' | sed 's/\(.\)<\//\1\n<\//g' | sed 's/^ *//' | awk '
-/^<\// { indent--; if (indent < 0) indent = 0 }
+/^<\// && !/^<\/(b|i|strong|em|span|a|small|u|mark)>/ { indent--; if (indent < 0) indent = 0 }
 { for (i = 0; i < indent; i++) printf "   "; print }
-/^<[^\/!?]/ && !/^<!/ { indent++ }
+/^<[^/!?]/ && !/^<!/ && !/^<(br|img|hr|input|meta|link|base|area|col|embed|source|track|wbr)/ { indent++ }
 ')
 
 if [ -n "$1" ]; then
